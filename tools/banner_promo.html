@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>GS Personal Pro — Banner</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #222; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', Arial, sans-serif; }
+  .banner {
+    width: 1080px; height: 1080px;
+    background: radial-gradient(ellipse at 50% 0%, #3a0d0d 0%, #0a0a0a 60%, #000 100%);
+    color: #fff; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 70px; position: relative; overflow: hidden;
+  }
+  .banner::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(115deg, transparent 60%, rgba(255,0,0,.18) 60.5%, transparent 61.5%),
+      linear-gradient(115deg, transparent 63%, rgba(255,0,0,.12) 63.5%, transparent 64.5%);
+    pointer-events: none;
+  }
+  .logo { width: 220px; height: 220px; border-radius: 48px; box-shadow: 0 0 60px rgba(255,0,0,.45); margin-top: 10px; }
+  h1 { font-size: 72px; letter-spacing: 2px; margin-top: 22px; font-style: italic; }
+  h1 .g1 { color: #e8e8e8; } h1 .g2 { color: #ff1a1a; }
+  .sub { color: #ffb3b3; font-size: 26px; letter-spacing: 6px; margin-top: 4px; font-weight: bold; }
+  ul { list-style: none; margin-top: 34px; text-align: left; }
+  ul li { font-size: 30px; margin: 12px 0; }
+  ul li::before { content: '✔ '; color: #22c55e; font-weight: bold; }
+  .wa {
+    margin-top: auto; background: #22c55e; color: #fff;
+    font-size: 44px; font-weight: bold; border-radius: 60px;
+    padding: 18px 60px; display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 0 40px rgba(34,197,94,.5);
+  }
+  .wa small { font-size: 22px; font-weight: normal; display: block; }
+  .foot { margin-top: 18px; color: #999; font-size: 20px; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <img class="logo" src="../assets/icon/app_icon.png" alt="GS Personal Pro">
+    <h1><span class="g1">GS</span> <span class="g2">PERSONAL PRO</span></h1>
+    <div class="sub">SEU TREINO NO BOLSO</div>
+    <ul>
+      <li>Treinos A–E com vídeo demonstrativo</li>
+      <li>Check-in e check-out do aluno</li>
+      <li>Avaliação física completa + fotos de evolução</li>
+      <li>Controle financeiro do personal</li>
+    </ul>
+    <div class="wa">📱 <span><small>Fale no WhatsApp</small>+55 22 99787-0184</span></div>
+    <div class="foot">Disponível para Android • iPhone (web) • Computador</div>
+  </div>
+</body>
+</html>

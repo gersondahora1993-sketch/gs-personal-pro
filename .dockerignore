@@ -1,0 +1,16 @@
+# Arquivos/pastas que NÃO sobem para o Railway (deploy mais rápido)
+.git/
+.dart_tool/
+.idea/
+build/
+android/
+ios/
+windows/
+macos/
+linux/
+test/
+tools/
+dist/
+analyze*.txt
+*.iml
+.firebase/

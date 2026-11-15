@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada personal acessa só o próprio UID
+    match /personal/{uid}/{collection}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Convites: leitura pública (aluno valida o código em qualquer aparelho),
+    // escrita só do dono (o uid do documento tem que ser o do autor).
+    match /convites/{codigo} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      // Pacote público do aluno: perfil, treinos e avaliações.
+      // Leitura pública; escrita só do dono (ownerUid).
+      match /{sub}/{docId} {
+        allow read: if true;
+        allow create, update: if request.auth != null
+          && request.resource.data.ownerUid == request.auth.uid;
+        allow delete: if request.auth != null
+          && resource.data.ownerUid == request.auth.uid;
+      }
+    }
+    // Leitura negada por padrão para o resto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
