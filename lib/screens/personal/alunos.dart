@@ -4,14 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../../state/app_state.dart';
-import '../../state/assinatura.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 import '../../widgets/foto_evolucao.dart';
 import '../../core/utils.dart';
-import '../../data/cloud_sync.dart';
-import '../../data/mock_db.dart';
-import '../../data/store.dart';
 import 'treinos.dart';
 
 class AlunosScreen extends ConsumerStatefulWidget {
@@ -33,11 +29,10 @@ class _AlunosScreenState extends ConsumerState<AlunosScreen> {
         Padding(padding: const EdgeInsets.all(12), child: TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar aluno...'), onChanged: (v) => setState(() => busca = v))),
         Expanded(child: ListView.builder(itemCount: alunos.length, itemBuilder: (c, i) {
           final a = alunos[i];
-          final plano = MockDB.planoById(a.planoId);
           return Card(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: ListTile(
             leading: AvatarAluno(nome: a.nome, fotoUrl: a.fotoUrl),
             title: Text(a.nome, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text('${a.objetivo.label} • ${plano.nome} • Venc: ${DateFormat('dd/MM').format(a.vencimento)}${a.ativo ? '' : ' • INATIVO'}'),
+            subtitle: Text('${a.objetivo.label} • Venc: ${DateFormat('dd/MM').format(a.vencimento)}${a.ativo ? '' : ' • INATIVO'}'),
             trailing: PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
               onSelected: (op) => _opcaoAluno(context, ref, a, op),
@@ -246,7 +241,6 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
   final _form = GlobalKey<FormState>();
   late TextEditingController nome, tel, peso, altura, restr, obs;
   Objetivo obj = Objetivo.hipertrofia;
-  String planoId = 'p1';
   String? fotoPath;
   bool autorizou = false;
   bool ativo = true;
@@ -264,7 +258,7 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
     altura = TextEditingController(text: a != null ? a.altura.toString() : '1.70');
     restr = TextEditingController(text: a?.restricoes ?? '');
     obs = TextEditingController(text: a?.observacoes ?? '');
-    if (a != null) { obj = a.objetivo; planoId = a.planoId; fotoPath = a.fotoUrl; autorizou = a.autorizouFotos; ativo = a.ativo; nascimento = a.nascimento; }
+    if (a != null) { obj = a.objetivo; fotoPath = a.fotoUrl; autorizou = a.autorizouFotos; ativo = a.ativo; nascimento = a.nascimento; }
   }
   Future<void> _escolherNascimento() async {
     final agora = DateTime.now();
@@ -291,7 +285,6 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
   }
   @override
   Widget build(BuildContext context) {
-    final planos = ref.watch(planosProvider);
     return Scaffold(appBar: AppBar(title: Text(widget.alunoId == null ? 'Novo aluno' : 'Editar aluno')),
       body: Form(key: _form, child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(children: [
         Row(children: [
@@ -320,8 +313,6 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
         const SizedBox(height: 8),
         DropdownButtonFormField<Objetivo>(value: obj, decoration: const InputDecoration(labelText: 'Objetivo'), items: Objetivo.values.map((o) => DropdownMenuItem(value: o, child: Text(o.label))).toList(), onChanged: (v) => setState(() => obj = v!)),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(value: planoId, decoration: const InputDecoration(labelText: 'Plano'), items: [for (final p in planos) DropdownMenuItem(value: p.id, child: Text('${p.nome} — R\$ ${p.valor}'))], onChanged: (v) => setState(() => planoId = v!)),
-        const SizedBox(height: 8),
         TextFormField(controller: restr, decoration: const InputDecoration(labelText: 'Restrições'), maxLines: 2),
         const SizedBox(height: 8),
         TextFormField(controller: obs, decoration: const InputDecoration(labelText: 'Observações'), maxLines: 2),
@@ -332,19 +323,13 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
           if (!_form.currentState!.validate()) return;
           final not = ref.read(alunosProvider.notifier);
           if (widget.alunoId == null) {
-            final assinatura = ref.read(assinaturaProvider);
-            final total = ref.read(alunosProvider).length;
-            if (assinatura.maxAlunos >= 0 && total >= assinatura.maxAlunos) {
-              context.push('/planos');
-              return;
-            }
-            not.add(Aluno(id: newId(), nome: nome.text.trim(), telefone: tel.text, fotoUrl: fotoPath, nascimento: nascimento ?? DateTime(1995, 1, 1), peso: double.tryParse(peso.text.replaceAll(',', '.')) ?? 70, altura: double.tryParse(altura.text.replaceAll(',', '.')) ?? 1.70, objetivo: obj, planoId: planoId, vencimento: DateTime.now().add(const Duration(days: 30)), restricoes: restr.text, observacoes: obs.text, autorizouFotos: autorizou, ativo: ativo));
+            not.add(Aluno(id: newId(), nome: nome.text.trim(), telefone: tel.text, fotoUrl: fotoPath, nascimento: nascimento ?? DateTime(1995, 1, 1), peso: double.tryParse(peso.text.replaceAll(',', '.')) ?? 70, altura: double.tryParse(altura.text.replaceAll(',', '.')) ?? 1.70, objetivo: obj, vencimento: DateTime.now().add(const Duration(days: 30)), restricoes: restr.text, observacoes: obs.text, autorizouFotos: autorizou, ativo: ativo));
           } else {
             final atual = ref.read(alunosProvider).firstWhere((x) => x.id == widget.alunoId);
             atual.nome = nome.text.trim(); atual.telefone = tel.text; atual.fotoUrl = fotoPath;
             atual.peso = double.tryParse(peso.text.replaceAll(',', '.')) ?? atual.peso;
             atual.altura = double.tryParse(altura.text.replaceAll(',', '.')) ?? atual.altura;
-            atual.objetivo = obj; atual.planoId = planoId; atual.restricoes = restr.text; atual.observacoes = obs.text;
+            atual.objetivo = obj; atual.restricoes = restr.text; atual.observacoes = obs.text;
             atual.autorizouFotos = autorizou; atual.ativo = ativo;
             if (nascimento != null) atual.nascimento = nascimento!;
             not.update(atual);

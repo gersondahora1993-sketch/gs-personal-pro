@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../data/mock_db.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
-import '../../state/assinatura.dart';
 
 /// Execução do treino pelo aluno (estilo MFit):
 /// check-in ao iniciar, vídeos por exercício, descanso entre séries,
@@ -49,15 +48,6 @@ class _ExecucaoTreinoScreenState extends ConsumerState<ExecucaoTreinoScreen> {
   }
 
   Future<void> _checkin(String alunoId, String alunoNome) async {
-    final assinatura = ref.read(assinaturaProvider);
-    if (!assinatura.ativa) {
-      await showDialog(context: context, builder: (c) => AlertDialog(
-        title: const Text('Recurso do GS Pro'),
-        content: const Text('O check-in/check-out é um recurso do GS Pro. Assine para liberar.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Agora não')), FilledButton(onPressed: () { Navigator.pop(c); context.push('/planos'); }, child: const Text('Ver planos'))],
-      ));
-      return;
-    }
     ref.read(sessoesProvider.notifier).iniciar(widget.treinoId, alunoId);
     ref.read(avisosProvider.notifier).add(Aviso(
       id: newId(), alunoId: alunoId, titulo: 'Check-in: $alunoNome começou a treinar',

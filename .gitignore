@@ -13,3 +13,4 @@ build/
 analyze*.txt
 dist/
 .firebase/
+.idea/

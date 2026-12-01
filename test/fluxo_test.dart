@@ -4,22 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gs_personal_pro/data/cloud_sync.dart';
 import 'package:gs_personal_pro/models/models.dart';
 import 'package:gs_personal_pro/state/app_state.dart';
-import 'package:gs_personal_pro/state/assinatura.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-  });
-
-  test('Personal cria um plano mensal', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-
-    final plano = Plano(id: newId(), nome: 'Mensal Personal 3x/sem', valor: 450, duracaoDias: 30);
-    container.read(planosProvider.notifier).add(plano);
-
-    final planos = container.read(planosProvider);
-    expect(planos.any((p) => p.id == plano.id && p.nome == 'Mensal Personal 3x/sem'), isTrue);
   });
 
   test('Personal cadastra um aluno novo', () {
@@ -29,7 +17,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Fulano de Tal', telefone: '(11) 90000-0000',
       nascimento: DateTime(1992, 3, 15), peso: 78, altura: 1.75,
-      objetivo: Objetivo.hipertrofia, planoId: 'p3',
+      objetivo: Objetivo.hipertrofia, 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -66,7 +54,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Aluna Vinculada', telefone: '(11) 91111-1111',
       nascimento: DateTime(1995, 5, 5), peso: 62, altura: 1.62,
-      objetivo: Objetivo.emagrecimento, planoId: 'p2',
+      objetivo: Objetivo.emagrecimento, 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -173,47 +161,7 @@ void main() {
     expect(copias.first.exercicios.length, 1);
   });
 
-  test('Adesão: teste grátis, assinatura e cancelamento', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
 
-    // Começa grátis com limite de 1 aluno
-    var a = container.read(assinaturaProvider);
-    expect(a.pro, isFalse);
-    expect(a.maxAlunos, 1);
-
-    // Inicia o teste grátis de 10 dias → libera tudo
-    await container.read(assinaturaProvider.notifier).iniciarTeste();
-    a = container.read(assinaturaProvider);
-    expect(a.emTeste, isTrue);
-    expect(a.maxAlunos, -1); // ilimitado durante o teste
-    expect(a.pro, isTrue);
-
-    // Assina o plano Entrada (3 alunos)
-    await container.read(assinaturaProvider.notifier).assinar(PlanoTipo.entrada, dias: 30);
-    a = container.read(assinaturaProvider);
-    expect(a.maxAlunos, 3);
-
-    // Assina o Ilimitado
-    await container.read(assinaturaProvider.notifier).assinar(PlanoTipo.ilimitado, dias: 365);
-    a = container.read(assinaturaProvider);
-    expect(a.maxAlunos, -1);
-    expect(a.pro, isTrue);
-  });
-
-  test('Cancelamento volta ao plano grátis (sem teste ativo)', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-
-    await container.read(assinaturaProvider.notifier).assinar(PlanoTipo.ilimitado, dias: 365);
-    expect(container.read(assinaturaProvider).maxAlunos, -1);
-
-    await container.read(assinaturaProvider.notifier).cancelar();
-    final a = container.read(assinaturaProvider);
-    expect(a.tipo, PlanoTipo.gratis);
-    expect(a.pro, isFalse);
-    expect(a.maxAlunos, 1);
-  });
 
   test('Código de convite é determinístico por conta (igual em todos os aparelhos)', () {
     const uid = 'abc123XYZ789DEF456ghi000jkl';
@@ -285,7 +233,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Tamires', telefone: '(11) 90000-0000',
       nascimento: DateTime(1995, 1, 1), peso: 57, altura: 1.65,
-      objetivo: Objetivo.condicionamento, planoId: 'p1',
+      objetivo: Objetivo.condicionamento, 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -331,8 +279,8 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    final a1 = Aluno(id: newId(), nome: 'Sair', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now());
-    final a2 = Aluno(id: newId(), nome: 'Ficar', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now());
+    final a1 = Aluno(id: newId(), nome: 'Sair', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now());
+    final a2 = Aluno(id: newId(), nome: 'Ficar', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now());
     container.read(alunosProvider.notifier).add(a1);
     container.read(alunosProvider.notifier).add(a2);
 

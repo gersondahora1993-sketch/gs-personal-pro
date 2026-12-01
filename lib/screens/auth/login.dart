@@ -6,7 +6,6 @@ import '../../core/firebase_bootstrap.dart';
 import '../../data/cloud_sync.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
-import '../../state/assinatura.dart';
 import '../../widgets/common.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -83,7 +82,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           treinos: (dados['treinos'] as List?)?.cast<Treino>() ?? [],
           avaliacoes: (dados['avaliacoes'] as List?)?.cast<Avaliacao>() ?? [],
           pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
-          planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
           avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
           sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
         );
@@ -96,13 +94,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  /// Entra como personal e inicia o teste grátis (se for a primeira vez).
-  /// Se não estiver no teste nem assinado, vai direto para a adesão.
+  /// Entra como personal.
   Future<void> _entrarComoPersonal() async {
     ref.read(sessaoProvider.notifier).comoPersonal();
-    await ref.read(assinaturaProvider.notifier).iniciarTeste();
     if (!mounted) return;
-    context.go(ref.read(assinaturaProvider).ativa ? '/personal' : '/planos');
+    context.go('/personal');
   }
 
   @override

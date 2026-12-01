@@ -29,7 +29,6 @@ class Aluno {
   String restricoes;
   String observacoes;
   bool ativo;
-  String planoId;
   DateTime vencimento;
   bool avaliacaoPendente;
   bool autorizouFotos;
@@ -41,7 +40,7 @@ class Aluno {
     required this.id, required this.nome, required this.telefone,
     this.fotoUrl, required this.nascimento, required this.peso,
     required this.altura, required this.objetivo, this.restricoes = '',
-    this.observacoes = '', this.ativo = true, required this.planoId,
+    this.observacoes = '', this.ativo = true,
     required this.vencimento, this.avaliacaoPendente = false,
     this.autorizouFotos = false, this.codigoPersonal, this.vinculadoEm,
     this.personalUid,
@@ -52,7 +51,7 @@ class Aluno {
     'id': id, 'nome': nome, 'telefone': telefone, 'fotoUrl': fotoUrl,
     'nascimento': nascimento.toIso8601String(), 'peso': peso, 'altura': altura,
     'objetivo': objetivo.name, 'restricoes': restricoes, 'observacoes': observacoes,
-    'ativo': ativo, 'planoId': planoId, 'vencimento': vencimento.toIso8601String(),
+    'ativo': ativo, 'vencimento': vencimento.toIso8601String(),
     'avaliacaoPendente': avaliacaoPendente, 'autorizouFotos': autorizouFotos,
     'codigoPersonal': codigoPersonal, 'vinculadoEm': vinculadoEm?.toIso8601String(),
     'personalUid': personalUid,
@@ -63,7 +62,6 @@ class Aluno {
     peso: (j['peso'] as num?)?.toDouble() ?? 70, altura: (j['altura'] as num?)?.toDouble() ?? 1.70,
     objetivo: ObjetivoX.from(j['objetivo']), restricoes: j['restricoes'] ?? '',
     observacoes: j['observacoes'] ?? '', ativo: j['ativo'] ?? true,
-    planoId: j['planoId'] ?? 'p1',
     vencimento: DateTime.tryParse(j['vencimento'] ?? '') ?? DateTime.now(),
     avaliacaoPendente: j['avaliacaoPendente'] ?? false,
     autorizouFotos: j['autorizouFotos'] ?? false,
@@ -76,7 +74,7 @@ class Aluno {
     id: id, nome: nome, telefone: telefone, fotoUrl: fotoUrl,
     nascimento: nascimento, peso: peso, altura: altura, objetivo: objetivo,
     restricoes: restricoes, observacoes: observacoes, ativo: ativo,
-    planoId: planoId, vencimento: vencimento,
+    vencimento: vencimento,
     avaliacaoPendente: avaliacaoPendente, autorizouFotos: autorizouFotos,
     codigoPersonal: codigo, vinculadoEm: DateTime.now(),
     personalUid: personalUid ?? this.personalUid,
@@ -247,16 +245,6 @@ class Pagamento {
     id: j['id'], alunoId: j['alunoId'], valor: (j['valor'] as num?)?.toDouble() ?? 0,
     vencimento: DateTime.tryParse(j['vencimento'] ?? '') ?? DateTime.now(),
     pagoEm: j['pagoEm'] != null ? DateTime.tryParse(j['pagoEm']) : null, metodo: j['metodo'] ?? 'Pix');
-}
-
-class Plano {
-  final String id;
-  String nome;
-  double valor;
-  int duracaoDias;
-  Plano({required this.id, required this.nome, required this.valor, required this.duracaoDias});
-  Map<String, dynamic> toJson() => {'id': id, 'nome': nome, 'valor': valor, 'duracaoDias': duracaoDias};
-  factory Plano.fromJson(Map<String, dynamic> j) => Plano(id: j['id'], nome: j['nome'] ?? '', valor: (j['valor'] as num?)?.toDouble() ?? 0, duracaoDias: (j['duracaoDias'] as num?)?.toInt() ?? 30);
 }
 
 class Aviso {

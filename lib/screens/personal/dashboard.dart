@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../core/firebase_bootstrap.dart';
 import '../../state/app_state.dart';
-import '../../state/assinatura.dart';
 import '../../widgets/common.dart';
 import '../../data/cloud_sync.dart';
 import '../../data/mock_db.dart';
@@ -42,7 +41,6 @@ class DashboardScreen extends ConsumerWidget {
               treinos: ref.read(treinosProvider),
               avaliacoes: ref.read(avaliacoesProvider),
               pagamentos: ref.read(pagamentosProvider),
-              planos: ref.read(planosProvider),
               avisos: ref.read(avisosProvider),
               sessoes: ref.read(sessoesProvider),
             );
@@ -54,7 +52,6 @@ class DashboardScreen extends ConsumerWidget {
                 treinos: (dados['treinos'] as List?)?.cast<Treino>() ?? [],
                 avaliacoes: (dados['avaliacoes'] as List?)?.cast<Avaliacao>() ?? [],
                 pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
-                planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
                 avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
                 sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
               );
@@ -75,8 +72,6 @@ class DashboardScreen extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Olá, Personal 💪', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
           Text(DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(DateTime.now()), style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 12),
-          _PlanoBanner(a: ref.watch(assinaturaProvider)),
           const SizedBox(height: 12),
           GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 1.05,
@@ -111,46 +106,6 @@ class DashboardScreen extends ConsumerWidget {
             ));
           }),
           if (pendentes.isEmpty) const EmptyState(icone: Icons.check_circle, texto: 'Nenhuma pendência!'),
-        ]),
-      ),
-    );
-  }
-}
-
-class _PlanoBanner extends StatelessWidget {
-  final Assinatura a;
-  const _PlanoBanner({required this.a});
-  @override
-  Widget build(BuildContext context) {
-    final bool pro = a.pro;
-    final String titulo;
-    final String sub;
-    if (a.emTeste) {
-      titulo = 'Teste grátis ativo';
-      sub = '${a.diasTesteRestantes} dia(s) restantes — sem cartão';
-    } else if (pro) {
-      titulo = 'Plano ${a.rotulo} ativo';
-      sub = a.maxAlunos < 0 ? 'Alunos ilimitados' : 'Até ${a.maxAlunos} alunos';
-    } else {
-      titulo = 'Plano Grátis';
-      sub = 'Limite de 1 aluno — toque para fazer upgrade';
-    }
-    return GestureDetector(
-      onTap: () => context.push('/planos'),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: pro ? [const Color(0xFFF59E0B), const Color(0xFFD97706)] : [const Color(0xFF334155), const Color(0xFF1E293B)]),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(children: [
-          Icon(pro ? Icons.workspace_premium : Icons.lock, color: Colors.white),
-          const SizedBox(width: 10),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(titulo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-            Text(sub, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          ])),
-          const Icon(Icons.chevron_right, color: Colors.white70),
         ]),
       ),
     );
