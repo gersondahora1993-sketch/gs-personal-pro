@@ -1,0 +1,5 @@
+# Caddy faz o HTTPS automático (Let's Encrypt) e repassa para o nginx do app.
+# Troque pelo seu subdomínio se for outro.
+gspersonalpro.gssolucoesdigitaisapp.com.br {
+    reverse_proxy app:80
+}
