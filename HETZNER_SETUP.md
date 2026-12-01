@@ -50,6 +50,23 @@ docker compose up -d --build
 docker compose logs -f app
 ```
 
+> **Servidor DEDICADO** (nada mais nas portas 80/443): o comando acima
+> já sobe tudo com HTTPS automático.
+>
+> **Servidor COMPARTILHADO** (já tem outro Caddy/nginx/Apache rodando,
+> como neste caso): suba **só o app** e use o proxy reverso existente:
+> ```bash
+> docker compose up -d --build app
+> ```
+> O app fica em `http://127.0.0.1:8080`. No Caddy do host, adicione:
+> ```
+> gspersonalpro.gssolucoesdigitaisapp.com.br {
+>     reverse_proxy 127.0.0.1:8080
+> }
+> ```
+> e recarregue: `sudo systemctl reload caddy`. O HTTPS é emitido
+> automaticamente.
+
 O **Caddy gera o certificado HTTPS sozinho** (Let's Encrypt). Depois de
 pronto, acesse: **https://gspersonalpro.gssolucoesdigitaisapp.com.br**
 

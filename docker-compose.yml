@@ -2,14 +2,20 @@ services:
   app:
     build: .
     restart: unless-stopped
-    # Porta interna do nginx (configurada via nginx.conf). Não exposta;
-    # o acesso externo passa pelo Caddy (HTTP/HTTPS automático).
+    # Porta interna do nginx (configurada via nginx.conf). Publicada só no
+    # localhost: o HTTPS fica por conta do Caddy (compose ou do host).
     environment:
       - PORT=80
     expose:
       - "80"
+    ports:
+      - "127.0.0.1:8080:80"
 
+  # Perfil "caddy": sobe um Caddy próprio (só para servidor DEDICADO,
+  # sem outro serviço nas portas 80/443).
+  # Uso: docker compose --profile caddy up -d --build
   caddy:
+    profiles: ["caddy"]
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
