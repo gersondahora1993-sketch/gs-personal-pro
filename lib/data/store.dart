@@ -11,6 +11,7 @@ class Store {
     required List<Treino> treinos,
     required List<Avaliacao> avaliacoes,
     required List<Pagamento> pagamentos,
+    required List<Plano> planos,
     required List<Aviso> avisos,
   }) async {
     final sp = await SharedPreferences.getInstance();
@@ -19,6 +20,7 @@ class Store {
       'treinos': treinos.map((e) => e.toJson()).toList(),
       'avaliacoes': avaliacoes.map((e) => e.toJson()).toList(),
       'pagamentos': pagamentos.map((e) => e.toJson()).toList(),
+      'planos': planos.map((e) => e.toJson()).toList(),
       'avisos': avisos.map((e) => e.toJson()).toList(),
     };
     await sp.setString(_k, jsonEncode(map));
@@ -34,6 +36,7 @@ class Store {
       MockDB.treinos = (map['treinos'] as List).map((e) => Treino.fromJson(Map<String, dynamic>.from(e))).toList();
       MockDB.avaliacoes = (map['avaliacoes'] as List).map((e) => Avaliacao.fromJson(Map<String, dynamic>.from(e))).toList();
       MockDB.pagamentos = (map['pagamentos'] as List).map((e) => Pagamento.fromJson(Map<String, dynamic>.from(e))).toList();
+      MockDB.planos = (map['planos'] as List).map((e) => Plano.fromJson(Map<String, dynamic>.from(e))).toList();
       MockDB.avisos = (map['avisos'] as List).map((e) => Aviso.fromJson(Map<String, dynamic>.from(e))).toList();
       await loadSessoes();
       await loadVideoLinks();

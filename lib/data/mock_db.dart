@@ -1,6 +1,13 @@
 import '../models/models.dart';
 
 class MockDB {
+  static List<Plano> planos = [
+    Plano(id: 'p1', nome: 'Mensal', valor: 100, duracaoDias: 30),
+    Plano(id: 'p2', nome: 'Trimestral', valor: 270, duracaoDias: 90),
+    Plano(id: 'p3', nome: 'Semestral', valor: 500, duracaoDias: 180),
+    Plano(id: 'p4', nome: 'Anual', valor: 900, duracaoDias: 360),
+  ];
+
   static List<ExercicioRef> exercicios = [
     ExercicioRef(id: 'e1', nome: 'Supino Reto Barra', grupo: 'Peito', descricao: 'Deitado no banco, desça a barra até o peito e empurre.', imagemUrl: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400', videoUrl: 'https://www.youtube.com/watch?v=R1ythl6iMps'),
     ExercicioRef(id: 'e2', nome: 'Agachamento Livre', grupo: 'Pernas', descricao: 'Pés na largura dos ombros, agache mantendo coluna neutra.', imagemUrl: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400', videoUrl: 'https://www.youtube.com/watch?v=rM6SDUdl9fs'),
@@ -38,12 +45,12 @@ class MockDB {
   ];
 
   static List<Aluno> alunos = [
-    Aluno(id: 'a1', nome: 'Carlos Silva', telefone: '(11) 98765-4321', nascimento: DateTime(1995, 4, 12), peso: 82.5, altura: 1.78, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now().add(const Duration(days: 12)), restricoes: 'Lesão ombro direito', observacoes: 'Foco em superiores', autorizouFotos: true),
-    Aluno(id: 'a2', nome: 'Ana Paula', telefone: '(11) 97654-3210', nascimento: DateTime(1990, 8, 22), peso: 68.0, altura: 1.65, objetivo: Objetivo.emagrecimento, vencimento: DateTime.now().subtract(const Duration(days: 5)), restricoes: '', observacoes: 'Treino 3x semana', avaliacaoPendente: true, autorizouFotos: true),
-    Aluno(id: 'a3', nome: 'João Pedro', telefone: '(11) 96543-2109', nascimento: DateTime(2000, 1, 30), peso: 75.2, altura: 1.80, objetivo: Objetivo.condicionamento, vencimento: DateTime.now().add(const Duration(days: 3)), autorizouFotos: false),
-    Aluno(id: 'a4', nome: 'Mariana Costa', telefone: '(11) 95432-1098', nascimento: DateTime(1988, 11, 5), peso: 62.4, altura: 1.62, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now().subtract(const Duration(days: 12)), avaliacaoPendente: true, autorizouFotos: true),
-    Aluno(id: 'a5', nome: 'Rafael Souza', telefone: '(11) 94321-0987', nascimento: DateTime(1993, 6, 18), peso: 90.0, altura: 1.85, objetivo: Objetivo.emagrecimento, vencimento: DateTime.now().add(const Duration(days: 20)), autorizouFotos: true),
-    Aluno(id: 'a6', nome: 'Juliana Lima', telefone: '(11) 93210-9876', nascimento: DateTime(1997, 9, 9), peso: 58.0, altura: 1.60, objetivo: Objetivo.condicionamento, vencimento: DateTime.now().add(const Duration(days: 7)), ativo: false, autorizouFotos: false),
+    Aluno(id: 'a1', nome: 'Carlos Silva', telefone: '(11) 98765-4321', nascimento: DateTime(1995, 4, 12), peso: 82.5, altura: 1.78, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now().add(const Duration(days: 12)), restricoes: 'Lesão ombro direito', observacoes: 'Foco em superiores', autorizouFotos: true),
+    Aluno(id: 'a2', nome: 'Ana Paula', telefone: '(11) 97654-3210', nascimento: DateTime(1990, 8, 22), peso: 68.0, altura: 1.65, objetivo: Objetivo.emagrecimento, planoId: 'p1', vencimento: DateTime.now().subtract(const Duration(days: 5)), restricoes: '', observacoes: 'Treino 3x semana', avaliacaoPendente: true, autorizouFotos: true),
+    Aluno(id: 'a3', nome: 'João Pedro', telefone: '(11) 96543-2109', nascimento: DateTime(2000, 1, 30), peso: 75.2, altura: 1.80, objetivo: Objetivo.condicionamento, planoId: 'p1', vencimento: DateTime.now().add(const Duration(days: 3)), autorizouFotos: false),
+    Aluno(id: 'a4', nome: 'Mariana Costa', telefone: '(11) 95432-1098', nascimento: DateTime(1988, 11, 5), peso: 62.4, altura: 1.62, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now().subtract(const Duration(days: 12)), avaliacaoPendente: true, autorizouFotos: true),
+    Aluno(id: 'a5', nome: 'Rafael Souza', telefone: '(11) 94321-0987', nascimento: DateTime(1993, 6, 18), peso: 90.0, altura: 1.85, objetivo: Objetivo.emagrecimento, planoId: 'p1', vencimento: DateTime.now().add(const Duration(days: 20)), autorizouFotos: true),
+    Aluno(id: 'a6', nome: 'Juliana Lima', telefone: '(11) 93210-9876', nascimento: DateTime(1997, 9, 9), peso: 58.0, altura: 1.60, objetivo: Objetivo.condicionamento, planoId: 'p1', vencimento: DateTime.now().add(const Duration(days: 7)), ativo: false, autorizouFotos: false),
   ];
 
   static List<Treino> treinos = [
@@ -84,11 +91,16 @@ class MockDB {
   static List<Aviso> avisos = [
     Aviso(id: 'n1', alunoId: 'a1', titulo: 'Novo treino B disponível', mensagem: 'Atualizei a carga do treino B. Bons treinos!', data: DateTime.now().subtract(const Duration(hours: 5))),
     Aviso(id: 'n2', alunoId: 'a2', titulo: 'Avaliação física', mensagem: 'Vamos agendar sua avaliação essa semana?', data: DateTime.now().subtract(const Duration(days: 1))),
-    Aviso(id: 'n3', alunoId: 'a1', titulo: 'Lembrete vencimento', mensagem: 'Sua mensalidade vence em 12 dias.', data: DateTime.now().subtract(const Duration(days: 2))),
+    Aviso(id: 'n3', alunoId: 'a1', titulo: 'Lembrete do seu personal', mensagem: 'Entre em contato com seu personal para combinar seu plano de treino.', data: DateTime.now().subtract(const Duration(days: 2))),
   ];
 
   static ExercicioRef exercicioById(String id) =>
       exercicios.firstWhere((e) => e.id == id, orElse: () => exercicios.first);
+
+  static Plano planoById(String id) {
+    if (planos.isEmpty) return Plano(id: id, nome: 'Plano', valor: 0, duracaoDias: 30);
+    return planos.firstWhere((p) => p.id == id, orElse: () => planos.first);
+  }
 }
 
 /// Lista completa de exercícios de Peito (com vídeo opcional — o personal

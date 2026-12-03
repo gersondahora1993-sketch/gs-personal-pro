@@ -82,6 +82,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           treinos: (dados['treinos'] as List?)?.cast<Treino>() ?? [],
           avaliacoes: (dados['avaliacoes'] as List?)?.cast<Avaliacao>() ?? [],
           pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
+          planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
           avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
           sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
         );

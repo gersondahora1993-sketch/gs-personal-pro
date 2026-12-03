@@ -21,14 +21,14 @@ void main() {
 
   test('mesclarPorId: nuvem vazia nunca apaga o local; nuvem vence conflito', () {
     final local = [
-      Aluno(id: 'a1', nome: 'Local', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia,  vencimento: DateTime.now()),
+      Aluno(id: 'a1', nome: 'Local', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1',  vencimento: DateTime.now()),
     ];
     final vazio = mesclarPorId<Aluno>(local, [], (a) => a.id);
     expect(vazio.length, 1);
 
     final remoto = [
-      Aluno(id: 'a1', nome: 'Nuvem', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 80, altura: 1.7, objetivo: Objetivo.hipertrofia,  vencimento: DateTime.now()),
-      Aluno(id: 'a2', nome: 'Novo', telefone: '3', nascimento: DateTime(2000, 1, 1), peso: 60, altura: 1.6, objetivo: Objetivo.emagrecimento,  vencimento: DateTime.now()),
+      Aluno(id: 'a1', nome: 'Nuvem', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 80, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1',  vencimento: DateTime.now()),
+      Aluno(id: 'a2', nome: 'Novo', telefone: '3', nascimento: DateTime(2000, 1, 1), peso: 60, altura: 1.6, objetivo: Objetivo.emagrecimento, planoId: 'p1',  vencimento: DateTime.now()),
     ];
     final mesclado = mesclarPorId<Aluno>(local, remoto, (a) => a.id);
     expect(mesclado.length, 2);
@@ -57,7 +57,7 @@ void main() {
     container.read(alunosProvider.notifier).add(Aluno(
       id: 't1', nome: 'Teste da Silva', telefone: '(11) 90000-0000',
       nascimento: DateTime(1995, 1, 1), peso: 70, altura: 1.7,
-      objetivo: Objetivo.hipertrofia, 
+      objetivo: Objetivo.hipertrofia, planoId: 'p1', 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     ));
     await tester.pumpAndSettle();
@@ -78,7 +78,7 @@ void main() {
     container.read(alunosProvider.notifier).add(Aluno(
       id: 't2', nome: '', telefone: '(11) 90000-0000',
       nascimento: DateTime(1995, 1, 1), peso: 70, altura: 1.7,
-      objetivo: Objetivo.hipertrofia, 
+      objetivo: Objetivo.hipertrofia, planoId: 'p1', 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     ));
     await tester.pumpAndSettle();

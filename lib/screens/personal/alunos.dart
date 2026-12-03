@@ -241,6 +241,7 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
   final _form = GlobalKey<FormState>();
   late TextEditingController nome, tel, peso, altura, restr, obs;
   Objetivo obj = Objetivo.hipertrofia;
+  String planoId = 'p1';
   String? fotoPath;
   bool autorizou = false;
   bool ativo = true;
@@ -258,7 +259,7 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
     altura = TextEditingController(text: a != null ? a.altura.toString() : '1.70');
     restr = TextEditingController(text: a?.restricoes ?? '');
     obs = TextEditingController(text: a?.observacoes ?? '');
-    if (a != null) { obj = a.objetivo; fotoPath = a.fotoUrl; autorizou = a.autorizouFotos; ativo = a.ativo; nascimento = a.nascimento; }
+    if (a != null) { obj = a.objetivo; planoId = a.planoId; fotoPath = a.fotoUrl; autorizou = a.autorizouFotos; ativo = a.ativo; nascimento = a.nascimento; }
   }
   Future<void> _escolherNascimento() async {
     final agora = DateTime.now();
@@ -313,6 +314,18 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
         const SizedBox(height: 8),
         DropdownButtonFormField<Objetivo>(value: obj, decoration: const InputDecoration(labelText: 'Objetivo'), items: Objetivo.values.map((o) => DropdownMenuItem(value: o, child: Text(o.label))).toList(), onChanged: (v) => setState(() => obj = v!)),
         const SizedBox(height: 8),
+        Consumer(
+          builder: (_, ref, __) {
+            final planos = ref.watch(planosProvider);
+            return DropdownButtonFormField<String>(
+              value: planoId,
+              decoration: const InputDecoration(labelText: 'Plano de controle'),
+              items: planos.map((p) => DropdownMenuItem(value: p.id, child: Text('${p.nome} — R\$ ${p.valor.toStringAsFixed(0)}'))).toList(),
+              onChanged: (v) => setState(() => planoId = v!),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
         TextFormField(controller: restr, decoration: const InputDecoration(labelText: 'Restrições'), maxLines: 2),
         const SizedBox(height: 8),
         TextFormField(controller: obs, decoration: const InputDecoration(labelText: 'Observações'), maxLines: 2),
@@ -323,13 +336,13 @@ class _AlunoFormScreenState extends ConsumerState<AlunoFormScreen> {
           if (!_form.currentState!.validate()) return;
           final not = ref.read(alunosProvider.notifier);
           if (widget.alunoId == null) {
-            not.add(Aluno(id: newId(), nome: nome.text.trim(), telefone: tel.text, fotoUrl: fotoPath, nascimento: nascimento ?? DateTime(1995, 1, 1), peso: double.tryParse(peso.text.replaceAll(',', '.')) ?? 70, altura: double.tryParse(altura.text.replaceAll(',', '.')) ?? 1.70, objetivo: obj, vencimento: DateTime.now().add(const Duration(days: 30)), restricoes: restr.text, observacoes: obs.text, autorizouFotos: autorizou, ativo: ativo));
+            not.add(Aluno(id: newId(), nome: nome.text.trim(), telefone: tel.text, fotoUrl: fotoPath, nascimento: nascimento ?? DateTime(1995, 1, 1), peso: double.tryParse(peso.text.replaceAll(',', '.')) ?? 70, altura: double.tryParse(altura.text.replaceAll(',', '.')) ?? 1.70, objetivo: obj, planoId: planoId, vencimento: DateTime.now().add(const Duration(days: 30)), restricoes: restr.text, observacoes: obs.text, autorizouFotos: autorizou, ativo: ativo));
           } else {
             final atual = ref.read(alunosProvider).firstWhere((x) => x.id == widget.alunoId);
             atual.nome = nome.text.trim(); atual.telefone = tel.text; atual.fotoUrl = fotoPath;
             atual.peso = double.tryParse(peso.text.replaceAll(',', '.')) ?? atual.peso;
             atual.altura = double.tryParse(altura.text.replaceAll(',', '.')) ?? atual.altura;
-            atual.objetivo = obj; atual.restricoes = restr.text; atual.observacoes = obs.text;
+            atual.objetivo = obj; atual.planoId = planoId; atual.restricoes = restr.text; atual.observacoes = obs.text;
             atual.autorizouFotos = autorizou; atual.ativo = ativo;
             if (nascimento != null) atual.nascimento = nascimento!;
             not.update(atual);

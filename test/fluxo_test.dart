@@ -17,7 +17,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Fulano de Tal', telefone: '(11) 90000-0000',
       nascimento: DateTime(1992, 3, 15), peso: 78, altura: 1.75,
-      objetivo: Objetivo.hipertrofia, 
+      objetivo: Objetivo.hipertrofia, planoId: 'p1', 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -54,7 +54,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Aluna Vinculada', telefone: '(11) 91111-1111',
       nascimento: DateTime(1995, 5, 5), peso: 62, altura: 1.62,
-      objetivo: Objetivo.emagrecimento, 
+      objetivo: Objetivo.emagrecimento, planoId: 'p1', 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -233,7 +233,7 @@ void main() {
     final aluno = Aluno(
       id: newId(), nome: 'Tamires', telefone: '(11) 90000-0000',
       nascimento: DateTime(1995, 1, 1), peso: 57, altura: 1.65,
-      objetivo: Objetivo.condicionamento, 
+      objetivo: Objetivo.condicionamento, planoId: 'p1', 
       vencimento: DateTime.now().add(const Duration(days: 30)),
     );
     container.read(alunosProvider.notifier).add(aluno);
@@ -279,8 +279,8 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    final a1 = Aluno(id: newId(), nome: 'Sair', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now());
-    final a2 = Aluno(id: newId(), nome: 'Ficar', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, vencimento: DateTime.now());
+    final a1 = Aluno(id: newId(), nome: 'Sair', telefone: '1', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now());
+    final a2 = Aluno(id: newId(), nome: 'Ficar', telefone: '2', nascimento: DateTime(2000, 1, 1), peso: 70, altura: 1.7, objetivo: Objetivo.hipertrofia, planoId: 'p1', vencimento: DateTime.now());
     container.read(alunosProvider.notifier).add(a1);
     container.read(alunosProvider.notifier).add(a2);
 

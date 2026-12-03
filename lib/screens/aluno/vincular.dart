@@ -81,7 +81,7 @@ class _VincularScreenState extends ConsumerState<VincularScreen> {
         alunosAtuais.add(vinculado);
       }
       MockDB.alunos = List.from(alunosAtuais);
-      await Store.save(alunos: MockDB.alunos, treinos: MockDB.treinos, avaliacoes: MockDB.avaliacoes, pagamentos: MockDB.pagamentos, avisos: MockDB.avisos);
+      await Store.save(alunos: MockDB.alunos, treinos: MockDB.treinos, avaliacoes: MockDB.avaliacoes, pagamentos: MockDB.pagamentos, planos: MockDB.planos, avisos: MockDB.avisos);
 
       final treinosAtuais = List<Treino>.from(ref.read(treinosProvider));
       for (final t in treinos) {
@@ -95,7 +95,7 @@ class _VincularScreenState extends ConsumerState<VincularScreen> {
         if (!avsAtuais.any((x) => x.id == a.id)) avsAtuais.add(a);
       }
       MockDB.avaliacoes = List.from(avsAtuais);
-      await Store.save(alunos: MockDB.alunos, treinos: MockDB.treinos, avaliacoes: MockDB.avaliacoes, pagamentos: MockDB.pagamentos, avisos: MockDB.avisos);
+      await Store.save(alunos: MockDB.alunos, treinos: MockDB.treinos, avaliacoes: MockDB.avaliacoes, pagamentos: MockDB.pagamentos, planos: MockDB.planos, avisos: MockDB.avisos);
 
       ref.read(alunosProvider.notifier).reload();
       ref.read(treinosProvider.notifier).reload();

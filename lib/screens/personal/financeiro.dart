@@ -25,7 +25,7 @@ class _FinanceiroScreenState extends ConsumerState<FinanceiroScreen> with Single
     final inadimplentes = pagamentos.where((p) => p.status == StatusPagamento.atrasado).toList();
     String nome(String id) { try { return alunos.firstWhere((a) => a.id == id).nome; } catch (_) { return '?'; } }
     return Scaffold(
-      appBar: AppBar(title: const Text('Financeiro'), bottom: TabBar(controller: _tab, tabs: const [Tab(text: 'Resumo'), Tab(text: 'Mensalidades')])),
+      appBar: AppBar(title: const Text('Financeiro'), bottom: TabBar(controller: _tab, tabs: const [Tab(text: 'Resumo'), Tab(text: 'Cobranças')])),
       floatingActionButton: FloatingActionButton(onPressed: _novaCobranca, child: const Icon(Icons.add)),
       body: TabBarView(controller: _tab, children: [
         SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(children: [
@@ -69,7 +69,7 @@ class _FinanceiroScreenState extends ConsumerState<FinanceiroScreen> with Single
     final alunos = ref.read(alunosProvider);
     String? alunoId = alunos.isNotEmpty ? alunos.first.id : null;
     final valor = TextEditingController(text: '150');
-    showDialog(context: context, builder: (c) => AlertDialog(title: const Text('Nova mensalidade'), content: Column(mainAxisSize: MainAxisSize.min, children: [
+    showDialog(context: context, builder: (c) => AlertDialog(title: const Text('Nova cobrança'), content: Column(mainAxisSize: MainAxisSize.min, children: [
       DropdownButtonFormField<String>(value: alunoId, items: [for (final a in alunos) DropdownMenuItem(value: a.id, child: Text(a.nome))], onChanged: (v) => alunoId = v),
       TextField(controller: valor, decoration: const InputDecoration(labelText: 'Valor R\$'), keyboardType: TextInputType.number),
     ]), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')), FilledButton(onPressed: () {

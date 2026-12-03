@@ -41,6 +41,7 @@ class DashboardScreen extends ConsumerWidget {
               treinos: ref.read(treinosProvider),
               avaliacoes: ref.read(avaliacoesProvider),
               pagamentos: ref.read(pagamentosProvider),
+              planos: ref.read(planosProvider),
               avisos: ref.read(avisosProvider),
               sessoes: ref.read(sessoesProvider),
             );
@@ -52,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
                 treinos: (dados['treinos'] as List?)?.cast<Treino>() ?? [],
                 avaliacoes: (dados['avaliacoes'] as List?)?.cast<Avaliacao>() ?? [],
                 pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
+                planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
                 avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
                 sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
               );
@@ -77,13 +79,13 @@ class DashboardScreen extends ConsumerWidget {
             crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 1.05,
             children: [
               StatCard(titulo: 'Alunos ativos', valor: '$ativos', icone: Icons.people, cor: Colors.blue, subtitulo: '${alunos.length} cadastrados', onTap: () => context.go('/personal/alunos')),
-              StatCard(titulo: 'Mensalidades pendentes', valor: '${pendentes.length}', icone: Icons.warning_amber, cor: Colors.orange, subtitulo: 'R\$ ${aReceber.toStringAsFixed(0)} a receber', onTap: () => context.go('/personal/financeiro')),
+              StatCard(titulo: 'Cobranças pendentes', valor: '${pendentes.length}', icone: Icons.warning_amber, cor: Colors.orange, subtitulo: 'R\$ ${aReceber.toStringAsFixed(0)} a receber', onTap: () => context.go('/personal/financeiro')),
               StatCard(titulo: 'Treinos na semana', valor: '$hoje', icone: Icons.fitness_center, cor: Colors.green, subtitulo: 'Ver check-ins', onTap: () => context.push('/personal/checkins')),
               StatCard(titulo: 'Avaliações pendentes', valor: '$avalPend', icone: Icons.assessment, cor: Colors.purple, onTap: () => context.go('/personal/avaliacoes')),
             ]),
           const SizedBox(height: 8),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SectionTitle(titulo: 'Faturamento mensal'),
+            const SectionTitle(titulo: 'Faturamento'),
             Text('R\$ ${faturamento.toStringAsFixed(2)}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.green)),
             Text('${pagamentos.where((p) => p.pagoEm != null && p.pagoEm!.month == mesAtual).length} pagamentos recebidos', style: const TextStyle(color: Colors.grey)),
             const SizedBox(height: 8),
