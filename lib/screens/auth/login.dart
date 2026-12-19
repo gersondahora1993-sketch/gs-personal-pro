@@ -8,6 +8,9 @@ import '../../models/models.dart';
 import '../../state/app_state.dart';
 import '../../widgets/common.dart';
 
+/// Email do suporte master — altere para o seu email de suporte.
+const String kEmailSuporte = 'suporte@gspersonalpro.com.br';
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -73,6 +76,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       CloudSync.enabled = true;
       CloudSync.uid = cred.user?.uid;
       await _salvarLembranca();
+
+      // Se acabou de criar conta, registra o usuário na lista de gestão
+      if (criar && cred.user != null) {
+        final emailDigitado = email.text.trim();
+        final jaExiste = ref.read(usuariosProvider).any((u) => u.email == emailDigitado);
+        if (!jaExiste) {
+          ref.read(usuariosProvider.notifier).add(Usuario(
+            id: cred.user!.uid,
+            email: emailDigitado,
+            nome: emailDigitado.split('@').first,
+            dataCadastro: DateTime.now(),
+            ativo: true,
+            isSuporte: emailDigitado == kEmailSuporte,
+          ));
+        }
+      }
+
       // Baixa os dados da nuvem (se já existirem)
       final dados = await CloudSync.pullAll();
       if (!mounted) return;
@@ -84,10 +104,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
           planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
           avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
+          usuarios: (dados['usuarios'] as List?)?.cast<Usuario>() ?? [],
           sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
         );
       }
-      await _entrarComoPersonal();
+
+      // Se for o email de suporte master, vai para gestão de usuários
+      final emailDigitado = email.text.trim();
+      if (emailDigitado == kEmailSuporte) {
+        ref.read(sessaoProvider.notifier).comoSuporte(email: emailDigitado);
+        if (!mounted) return;
+        context.go('/suporte/usuarios');
+      } else {
+        await _entrarComoPersonal(email: emailDigitado);
+      }
     } catch (e) {
       setState(() => erro = 'Não foi possível entrar. Verifique email/senha ou se a nuvem está ativada.\n($e)');
     } finally {
@@ -96,8 +126,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   /// Entra como personal.
-  Future<void> _entrarComoPersonal() async {
-    ref.read(sessaoProvider.notifier).comoPersonal();
+  Future<void> _entrarComoPersonal({String? email}) async {
+    ref.read(sessaoProvider.notifier).comoPersonal(email: email);
     if (!mounted) return;
     context.go('/personal');
   }

@@ -13,6 +13,7 @@ class Store {
     required List<Pagamento> pagamentos,
     required List<Plano> planos,
     required List<Aviso> avisos,
+    required List<Usuario> usuarios,
   }) async {
     final sp = await SharedPreferences.getInstance();
     final map = {
@@ -22,6 +23,7 @@ class Store {
       'pagamentos': pagamentos.map((e) => e.toJson()).toList(),
       'planos': planos.map((e) => e.toJson()).toList(),
       'avisos': avisos.map((e) => e.toJson()).toList(),
+      'usuarios': usuarios.map((e) => e.toJson()).toList(),
     };
     await sp.setString(_k, jsonEncode(map));
   }
@@ -38,6 +40,7 @@ class Store {
       MockDB.pagamentos = (map['pagamentos'] as List).map((e) => Pagamento.fromJson(Map<String, dynamic>.from(e))).toList();
       MockDB.planos = (map['planos'] as List).map((e) => Plano.fromJson(Map<String, dynamic>.from(e))).toList();
       MockDB.avisos = (map['avisos'] as List).map((e) => Aviso.fromJson(Map<String, dynamic>.from(e))).toList();
+      MockDB.usuarios = (map['usuarios'] as List).map((e) => Usuario.fromJson(Map<String, dynamic>.from(e))).toList();
       await loadSessoes();
       await loadVideoLinks();
       return true;

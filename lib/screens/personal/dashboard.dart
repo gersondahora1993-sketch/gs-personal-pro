@@ -29,6 +29,19 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text('GS Personal Pro ${CloudSync.enabled ? "☁️" : "📴"}'), actions: [
         IconButton(icon: const Icon(Icons.link), tooltip: 'Meu link do personal', onPressed: () => context.push('/personal/convite')),
+        Consumer(
+          builder: (_, ref, __) {
+            final email = ref.watch(sessaoProvider).email;
+            if (email == 'suporte@gspersonalpro.com.br') {
+              return IconButton(
+                icon: const Icon(Icons.supervised_user_circle, color: Color(0xFF0EA5E9)),
+                tooltip: 'Gestão de usuários (suporte)',
+                onPressed: () => context.push('/suporte/usuarios'),
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
         IconButton(
           tooltip: 'Sincronizar nuvem',
           onPressed: () async {
@@ -43,6 +56,7 @@ class DashboardScreen extends ConsumerWidget {
               pagamentos: ref.read(pagamentosProvider),
               planos: ref.read(planosProvider),
               avisos: ref.read(avisosProvider),
+              usuarios: ref.read(usuariosProvider),
               sessoes: ref.read(sessoesProvider),
             );
             final publicado = await CloudSync.publicarPacoteCompleto();
@@ -55,6 +69,7 @@ class DashboardScreen extends ConsumerWidget {
                 pagamentos: (dados['pagamentos'] as List?)?.cast<Pagamento>() ?? [],
                 planos: (dados['planos'] as List?)?.cast<Plano>() ?? [],
                 avisos: (dados['avisos'] as List?)?.cast<Aviso>() ?? [],
+                usuarios: (dados['usuarios'] as List?)?.cast<Usuario>() ?? [],
                 sessoes: (dados['sessoes'] as List?)?.cast<SessaoTreino>() ?? [],
               );
             }

@@ -16,6 +16,7 @@ Future<void> persist(WidgetRef ref) async {
     pagamentos: ref.read(pagamentosProvider),
     planos: ref.read(planosProvider),
     avisos: ref.read(avisosProvider),
+    usuarios: ref.read(usuariosProvider),
   );
 }
 
@@ -26,33 +27,37 @@ Future<void> persistLists({
   required List<Pagamento> pagamentos,
   required List<Plano> planos,
   required List<Aviso> avisos,
-}) => Store.save(alunos: alunos, treinos: treinos, avaliacoes: avaliacoes, pagamentos: pagamentos, planos: planos, avisos: avisos);
+  required List<Usuario> usuarios,
+}) => Store.save(alunos: alunos, treinos: treinos, avaliacoes: avaliacoes, pagamentos: pagamentos, planos: planos, avisos: avisos, usuarios: usuarios);
 
-enum Perfil { personal, aluno }
+enum Perfil { personal, aluno, suporte }
 
 class Sessao {
   final Perfil perfil;
   final String? alunoId;
-  const Sessao({this.perfil = Perfil.personal, this.alunoId});
+  final String? email;
+  const Sessao({this.perfil = Perfil.personal, this.alunoId, this.email});
 }
 
 class SessaoNotifier extends StateNotifier<Sessao> {
   SessaoNotifier() : super(const Sessao());
-  void comoPersonal() => state = const Sessao(perfil: Perfil.personal);
-  void comoAluno(String alunoId) => state = Sessao(perfil: Perfil.aluno, alunoId: alunoId);
+  void comoPersonal({String? email}) => state = Sessao(perfil: Perfil.personal, email: email);
+  void comoAluno(String alunoId, {String? email}) => state = Sessao(perfil: Perfil.aluno, alunoId: alunoId, email: email);
+  void comoSuporte({String? email}) => state = Sessao(perfil: Perfil.suporte, email: email);
   void logout() => state = const Sessao();
+  bool get isSuporte => state.perfil == Perfil.suporte;
 }
 final sessaoProvider = StateNotifierProvider<SessaoNotifier, Sessao>((_) => SessaoNotifier());
 
-void _saveInBackground(List<Aluno> alunos, List<Treino> treinos, List<Avaliacao> avs, List<Pagamento> pags, List<Plano> planos, List<Aviso> avisos) {
-  persistLists(alunos: alunos, treinos: treinos, avaliacoes: avs, pagamentos: pags, planos: planos, avisos: avisos);
+void _saveInBackground(List<Aluno> alunos, List<Treino> treinos, List<Avaliacao> avs, List<Pagamento> pags, List<Plano> planos, List<Aviso> avisos, List<Usuario> usuarios) {
+  persistLists(alunos: alunos, treinos: treinos, avaliacoes: avs, pagamentos: pags, planos: planos, avisos: avisos, usuarios: usuarios);
 }
 
 class AlunosNotifier extends StateNotifier<List<Aluno>> {
   AlunosNotifier() : super(List.from(MockDB.alunos));
   void _persist(List<Aluno> alunos) {
     MockDB.alunos = List.from(alunos);
-    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos);
+    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios);
   }
   void add(Aluno a) { state = [...state, a]; _persist(state); CloudSync.publicarPacoteCompleto(); }
   void update(Aluno a) { state = [for (final x in state) if (x.id == a.id) a else x]; _persist(state); CloudSync.publicarPacoteCompleto(); }
@@ -73,7 +78,7 @@ class AlunosNotifier extends StateNotifier<List<Aluno>> {
     MockDB.pagamentos = [for (final p in MockDB.pagamentos) if (p.alunoId != alunoId) p];
     MockDB.avisos = [for (final n in MockDB.avisos) if (n.alunoId != alunoId) n];
     Store.sessoesCache = [for (final s in Store.sessoesCache) if (s.alunoId != alunoId) s];
-    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos);
+    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios);
     Store.saveSessoes(Store.sessoesCache);
     state = List.from(MockDB.alunos);
   }
@@ -83,7 +88,7 @@ final alunosProvider = StateNotifierProvider<AlunosNotifier, List<Aluno>>((_) =>
 
 class TreinosNotifier extends StateNotifier<List<Treino>> {
   TreinosNotifier() : super(List.from(MockDB.treinos));
-  void _persist(List<Treino> t) { MockDB.treinos = List.from(t); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
+  void _persist(List<Treino> t) { MockDB.treinos = List.from(t); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
   void add(Treino t) { state = [...state, t]; _persist(state); CloudSync.publicarPacoteCompleto(); }
   void update(Treino t) { state = [for (final x in state) if (x.id == t.id) t else x]; _persist(state); CloudSync.publicarPacoteCompleto(); }
   void duplicar(String treinoId, String novoAlunoId) {
@@ -124,7 +129,7 @@ class AvaliacoesNotifier extends StateNotifier<List<Avaliacao>> {
   AvaliacoesNotifier() : super(List.from(MockDB.avaliacoes));
   void _persist() {
     MockDB.avaliacoes = List.from(state);
-    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos);
+    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios);
     CloudSync.publicarPacoteCompleto();
   }
 
@@ -160,27 +165,45 @@ final avaliacoesProvider = StateNotifierProvider<AvaliacoesNotifier, List<Avalia
 
 class PagamentosNotifier extends StateNotifier<List<Pagamento>> {
   PagamentosNotifier() : super(List.from(MockDB.pagamentos));
-  void add(Pagamento p) { state = [...state, p]; MockDB.pagamentos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
-  void darBaixa(String id) { state = [for (final x in state) if (x.id == id) (x..pagoEm = DateTime.now()) else x]; MockDB.pagamentos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
+  void add(Pagamento p) { state = [...state, p]; MockDB.pagamentos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
+  void darBaixa(String id) { state = [for (final x in state) if (x.id == id) (x..pagoEm = DateTime.now()) else x]; MockDB.pagamentos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
   void reload() => state = List.from(MockDB.pagamentos);
 }
 final pagamentosProvider = StateNotifierProvider<PagamentosNotifier, List<Pagamento>>((_) => PagamentosNotifier());
 
 class PlanosNotifier extends StateNotifier<List<Plano>> {
   PlanosNotifier() : super(List.from(MockDB.planos));
-  void add(Plano p) { state = [...state, p]; MockDB.planos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
-  void remove(String id) { state = [...state]..removeWhere((p) => p.id == id); MockDB.planos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
+  void add(Plano p) { state = [...state, p]; MockDB.planos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
+  void remove(String id) { state = [...state]..removeWhere((p) => p.id == id); MockDB.planos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
   void reload() => state = List.from(MockDB.planos);
 }
 final planosProvider = StateNotifierProvider<PlanosNotifier, List<Plano>>((_) => PlanosNotifier());
 
 class AvisosNotifier extends StateNotifier<List<Aviso>> {
   AvisosNotifier() : super(List.from(MockDB.avisos));
-  void add(Aviso a) { state = [...state, a]; MockDB.avisos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
-  void marcarLido(String id) { state = [for (final x in state) if (x.id == id) (x..lido = true) else x]; MockDB.avisos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos); }
+  void add(Aviso a) { state = [...state, a]; MockDB.avisos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
+  void marcarLido(String id) { state = [for (final x in state) if (x.id == id) (x..lido = true) else x]; MockDB.avisos = List.from(state); _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios); }
   void reload() => state = List.from(MockDB.avisos);
 }
 final avisosProvider = StateNotifierProvider<AvisosNotifier, List<Aviso>>((_) => AvisosNotifier());
+
+class UsuariosNotifier extends StateNotifier<List<Usuario>> {
+  UsuariosNotifier() : super(List.from(MockDB.usuarios));
+  void _persist(List<Usuario> usuarios) {
+    MockDB.usuarios = List.from(usuarios);
+    _saveInBackground(MockDB.alunos, MockDB.treinos, MockDB.avaliacoes, MockDB.pagamentos, MockDB.planos, MockDB.avisos, MockDB.usuarios);
+  }
+  void add(Usuario u) { state = [...state, u]; _persist(state); CloudSync.publicarPacoteCompleto(); }
+  void update(Usuario u) { state = [for (final x in state) if (x.id == u.id) u else x]; _persist(state); CloudSync.publicarPacoteCompleto(); }
+  void toggleAtivo(String id) { state = [for (final x in state) if (x.id == id) (x..ativo = !x.ativo) else x]; _persist(state); }
+  void remover(String id) {
+    state = [for (final x in state) if (x.id != id) x];
+    _persist(state);
+    CloudSync.publicarPacoteCompleto();
+  }
+  void reload() => state = List.from(MockDB.usuarios);
+}
+final usuariosProvider = StateNotifierProvider<UsuariosNotifier, List<Usuario>>((_) => UsuariosNotifier());
 
 class SessoesNotifier extends StateNotifier<List<SessaoTreino>> {
   SessoesNotifier() : super(List.from(Store.sessoesCache));
@@ -266,6 +289,7 @@ void aplicarDadosNuvem(
   required List<Pagamento> pagamentos,
   required List<Plano> planos,
   required List<Aviso> avisos,
+  required List<Usuario> usuarios,
   required List<SessaoTreino> sessoes,
 }) {
   final mAlunos = mesclarPorId(ref.read(alunosProvider), alunos, (a) => a.id);
@@ -274,6 +298,7 @@ void aplicarDadosNuvem(
   final mPagamentos = mesclarPorId(ref.read(pagamentosProvider), pagamentos, (p) => p.id);
   final mPlanos = mesclarPorId(ref.read(planosProvider), planos, (p) => p.id);
   final mAvisos = mesclarPorId(ref.read(avisosProvider), avisos, (n) => n.id);
+  final mUsuarios = mesclarPorId(ref.read(usuariosProvider), usuarios, (u) => u.id);
   final mSessoes = mesclarPorId(ref.read(sessoesProvider), sessoes, (s) => s.id);
 
   MockDB.alunos = List.from(mAlunos);
@@ -282,11 +307,12 @@ void aplicarDadosNuvem(
   MockDB.pagamentos = List.from(mPagamentos);
   MockDB.planos = List.from(mPlanos);
   MockDB.avisos = List.from(mAvisos);
+  MockDB.usuarios = List.from(mUsuarios);
   Store.sessoesCache = List.from(mSessoes);
 
   // Persiste localmente (em segundo plano)
   Store.save(alunos: mAlunos, treinos: mTreinos, avaliacoes: mAvaliacoes,
-      pagamentos: mPagamentos, planos: mPlanos, avisos: mAvisos);
+      pagamentos: mPagamentos, planos: mPlanos, avisos: mAvisos, usuarios: mUsuarios);
   Store.saveSessoes(mSessoes);
 
   ref.read(alunosProvider.notifier).reload();
@@ -295,5 +321,6 @@ void aplicarDadosNuvem(
   ref.read(pagamentosProvider.notifier).reload();
   ref.read(planosProvider.notifier).reload();
   ref.read(avisosProvider.notifier).reload();
+  ref.read(usuariosProvider.notifier).reload();
   ref.read(sessoesProvider.notifier).reload();
 }

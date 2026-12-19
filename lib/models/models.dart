@@ -275,3 +275,25 @@ class Aviso {
     id: j['id'], alunoId: j['alunoId'], titulo: j['titulo'] ?? '', mensagem: j['mensagem'] ?? '',
     data: DateTime.tryParse(j['data'] ?? '') ?? DateTime.now(), lido: j['lido'] ?? false);
 }
+
+class Usuario {
+  final String id;            // uid do Firebase Auth
+  String email;
+  String nome;
+  DateTime dataCadastro;
+  bool ativo;
+  bool isSuporte;
+  Usuario({
+    required this.id, required this.email, required this.nome,
+    required this.dataCadastro, this.ativo = true, this.isSuporte = false,
+  });
+  Map<String, dynamic> toJson() => {
+    'id': id, 'email': email, 'nome': nome,
+    'dataCadastro': dataCadastro.toIso8601String(), 'ativo': ativo, 'isSuporte': isSuporte,
+  };
+  factory Usuario.fromJson(Map<String, dynamic> j) => Usuario(
+    id: j['id'], email: j['email'] ?? '', nome: j['nome'] ?? '',
+    dataCadastro: DateTime.tryParse(j['dataCadastro'] ?? '') ?? DateTime.now(),
+    ativo: j['ativo'] ?? true, isSuporte: j['isSuporte'] ?? false,
+  );
+}

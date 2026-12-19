@@ -6,7 +6,7 @@ import '../models/models.dart';
 import 'mock_db.dart';
 
 /// Espelha as coleções locais no Firestore quando online.
-/// Estrutura: personal/{uid}/alunos, treinos, avaliacoes, pagamentos, avisos.
+/// Estrutura: personal/{uid}/alunos, treinos, avaliacoes, pagamentos, avisos, usuarios.
 /// Sem login ou sem Firebase configurado, os métodos só logam e retornam.
 class CloudSync {
   static bool enabled = false;
@@ -26,6 +26,7 @@ class CloudSync {
     required List<Pagamento> pagamentos,
     required List<Plano> planos,
     required List<Aviso> avisos,
+    required List<Usuario> usuarios,
     List<SessaoTreino> sessoes = const [],
   }) async {
     if (!enabled) return;
@@ -37,6 +38,7 @@ class CloudSync {
       for (final p in pagamentos) { batch.set(_col('pagamentos').doc(p.id), p.toJson()); }
       for (final pl in planos) { batch.set(_col('planos').doc(pl.id), pl.toJson()); }
       for (final n in avisos) { batch.set(_col('avisos').doc(n.id), n.toJson()); }
+      for (final u in usuarios) { batch.set(_col('usuarios').doc(u.id), u.toJson()); }
       for (final s in sessoes) { batch.set(_col('sessoes').doc(s.id), s.toJson()); }
       await batch.commit();
       debugPrint('CloudSync: push ok (${alunos.length} alunos, ${sessoes.length} sessões)');
@@ -238,6 +240,7 @@ class CloudSync {
         'pagamentos': (await docs('pagamentos')).map((e) => Pagamento.fromJson(Map<String, dynamic>.from(e))).toList(),
         'planos': (await docs('planos')).map((e) => Plano.fromJson(Map<String, dynamic>.from(e))).toList(),
         'avisos': (await docs('avisos')).map((e) => Aviso.fromJson(Map<String, dynamic>.from(e))).toList(),
+        'usuarios': (await docs('usuarios')).map((e) => Usuario.fromJson(Map<String, dynamic>.from(e))).toList(),
         'sessoes': (await docs('sessoes')).map((e) => SessaoTreino.fromJson(Map<String, dynamic>.from(e))).toList(),
       };
     } catch (e) {

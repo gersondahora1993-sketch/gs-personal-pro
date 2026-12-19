@@ -94,6 +94,8 @@ class MockDB {
     Aviso(id: 'n3', alunoId: 'a1', titulo: 'Lembrete do seu personal', mensagem: 'Entre em contato com seu personal para combinar seu plano de treino.', data: DateTime.now().subtract(const Duration(days: 2))),
   ];
 
+  static List<Usuario> usuarios = [];
+
   static ExercicioRef exercicioById(String id) =>
       exercicios.firstWhere((e) => e.id == id, orElse: () => exercicios.first);
 

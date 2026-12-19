@@ -8,6 +8,7 @@ import 'screens/personal/avaliacoes.dart';
 import 'screens/personal/checkins.dart';
 import 'screens/personal/planos.dart';
 import 'screens/personal/convite.dart';
+import 'screens/suporte/usuarios_gestao.dart';
 import 'screens/aluno/aluno_area.dart';
 import 'screens/aluno/vincular.dart';
 import 'screens/execucao/execucao.dart';
@@ -33,6 +34,7 @@ final router = GoRouter(initialLocation: '/', routes: [
   GoRoute(path: '/personal/checkins', builder: (_, __) => const CheckinsScreen()),
   GoRoute(path: '/personal/convite', builder: (_, __) => const ConviteScreen()),
   GoRoute(path: '/planos', builder: (_, __) => const PlanosScreen()),
+  GoRoute(path: '/suporte/usuarios', builder: (_, __) => const UsuariosGestaoScreen()),
   GoRoute(path: '/aluno/vincular', builder: (_, __) => const VincularScreen()),
   GoRoute(path: '/execucao/:id', builder: (_, s) => ExecucaoTreinoScreen(treinoId: s.pathParameters['id']!)),
   GoRoute(path: '/video', builder: (_, s) => VideoDemoScreen(exercicioId: s.uri.queryParameters['exId'] ?? 'e1')),
