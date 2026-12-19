@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:video_player/video_player.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import '../../data/mock_db.dart';
 import '../../data/store.dart';
 import '../../state/app_state.dart';
@@ -22,46 +20,39 @@ class VideoDemoScreen extends ConsumerStatefulWidget {
 }
 
 class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
-  VideoPlayerController? _ctrl;
-  bool _carregandoVideo = false;
-  WebViewController? _webCtrl;
-  String? _webUrl;
-
-  /// WebView (YouTube embutido) só existe em Android/iOS/macOS. No Windows/Linux
-  /// não há suporte, então mantemos o fallback de abrir no navegador.
-  bool get _suportaWebView =>
-      !kIsWeb &&
-      defaultTargetPlatform != TargetPlatform.windows &&
-      defaultTargetPlatform != TargetPlatform.linux;
+  YoutubePlayerController? _ctrl;
 
   @override
   void initState() {
     super.initState();
-    _configurarWeb();
+    _configurar();
   }
 
   @override
-  void dispose() { _ctrl?.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl?.close();
+    super.dispose();
+  }
 
-  void _configurarWeb() {
-    if (!_suportaWebView) return;
+  void _configurar() {
     final ex = MockDB.exercicioById(widget.exercicioId);
     final video = ex.videoEfetivo;
     final ytId = extrairYoutubeId(video);
-    String url;
+    _ctrl?.close();
+    _ctrl = null;
+
     if (ytId != null) {
-      url = 'https://www.youtube.com/embed/$ytId?autoplay=1&playsinline=1&rel=0';
-    } else if (video.isNotEmpty && !video.contains('youtube')) {
-      url = video;
-    } else {
-      url = 'https://www.youtube.com/results?search_query=${Uri.encodeComponent(ex.nome)}';
+      _ctrl = YoutubePlayerController.fromVideoId(
+        videoId: ytId,
+        autoPlay: false,
+        params: const YoutubePlayerParams(
+          showControls: true,
+          showFullscreenButton: true,
+          mute: false,
+        ),
+      );
     }
-    if (url != _webUrl) {
-      _webUrl = url;
-      _webCtrl = WebViewController()
-        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..loadRequest(Uri.parse(url));
-    }
+    setState(() {});
   }
 
   Future<void> _abrirExterno(String url) async {
@@ -70,25 +61,6 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível abrir o vídeo')));
-    }
-  }
-
-  Future<void> _rodarLocal(String path) async {
-    if (!path.startsWith('http')) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Use um link (YouTube ou mp4 http). Arquivo local não é suportado no navegador.')));
-      return;
-    }
-    setState(() => _carregandoVideo = true);
-    try {
-      _ctrl?.dispose();
-      final c = VideoPlayerController.networkUrl(Uri.parse(path));
-      await c.initialize();
-      _ctrl = c;
-      await c.play();
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erro ao carregar vídeo: $e')));
-    } finally {
-      if (mounted) setState(() => _carregandoVideo = false);
     }
   }
 
@@ -106,7 +78,7 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
         TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           await Store.saveVideoLink(ex.id, tec.text.trim());
-          if (mounted) { Navigator.pop(c); setState(() => _configurarWeb()); }
+          if (mounted) { Navigator.pop(c); _configurar(); }
         }, child: const Text('Salvar')),
       ],
     ));
@@ -118,7 +90,6 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
     final video = ex.videoEfetivo;
     final ytId = extrairYoutubeId(video);
     final isPersonal = ref.watch(sessaoProvider).perfil == Perfil.personal;
-    final mostrarWeb = _suportaWebView && (ytId != null || (video.isEmpty));
 
     return Scaffold(
       appBar: AppBar(title: Text(ex.nome), actions: [
@@ -127,16 +98,17 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Player embutido (WebView) ou thumbnail
-          if (mostrarWeb && _webCtrl != null)
+          // Player embutido (YouTube via iframe) — funciona em todas as plataformas
+          if (_ctrl != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: video.isEmpty ? 420 : 220,
-                child: WebViewWidget(controller: _webCtrl!),
+              child: YoutubePlayer(
+                controller: _ctrl!,
+                aspectRatio: 16 / 9,
               ),
             )
           else if (ytId != null)
+            // Fallback: thumbnail com botão para abrir externo
             GestureDetector(
               onTap: () => _abrirExterno(video),
               child: Stack(alignment: Alignment.center, children: [
@@ -147,18 +119,18 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
                 Container(padding: const EdgeInsets.all(14), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: const Icon(Icons.play_arrow, color: Colors.white, size: 36)),
               ]),
             )
-          else if (_ctrl != null && _ctrl!.value.isInitialized)
-            ClipRRect(borderRadius: BorderRadius.circular(16), child: AspectRatio(aspectRatio: _ctrl!.value.aspectRatio, child: VideoPlayer(_ctrl!)))
           else
             ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(ex.imagemUrl, height: 200, width: double.infinity, fit: BoxFit.cover, errorBuilder: (c, e, s) => Container(height: 200, color: Colors.grey.shade200, child: const Icon(Icons.fitness_center, size: 64)))),
+
           const SizedBox(height: 12),
           Text(ex.nome, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           Text('${ex.grupo} • Demonstração com pessoa real', style: const TextStyle(color: Colors.grey)),
           const SizedBox(height: 8),
           Text(ex.descricao),
           const SizedBox(height: 16),
-          // Ações (só quando não está embutido no WebView)
-          if (!mostrarWeb) ...[
+
+          // Ações quando não há player embutido
+          if (_ctrl == null) ...[
             if (ytId != null)
               FilledButton.icon(onPressed: () => _abrirExterno(video), icon: const Icon(Icons.play_circle), label: const Text('Assistir demonstração'))
             else if (video.isEmpty)
@@ -167,18 +139,12 @@ class _VideoDemoScreenState extends ConsumerState<VideoDemoScreen> {
                 icon: const Icon(Icons.search),
                 label: const Text('Buscar demonstração no YouTube'),
               )
-            else ...[
-              if (_carregandoVideo) const Center(child: CircularProgressIndicator()),
-              if (_ctrl != null && _ctrl!.value.isInitialized)
-                Row(children: [
-                  FilledButton.icon(onPressed: () => setState(() => _ctrl!.value.isPlaying ? _ctrl!.pause() : _ctrl!.play()), icon: Icon(_ctrl!.value.isPlaying ? Icons.pause : Icons.play_arrow), label: Text(_ctrl!.value.isPlaying ? 'Pausar' : 'Reproduzir')),
-                ])
-              else
-                FilledButton.icon(onPressed: () => _rodarLocal(video), icon: const Icon(Icons.play_arrow), label: const Text('Reproduzir vídeo')),
-            ],
-          ] else if (video.isEmpty) ...[
-            Text('Resultados do YouTube para "${ex.nome}" — assista aqui mesmo.', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            else
+              FilledButton.icon(onPressed: () => _abrirExterno(video), icon: const Icon(Icons.play_arrow), label: const Text('Reproduzir vídeo')),
+          ] else ...[
+            Text('Vídeo embutido — assista aqui mesmo, sem sair do app.', style: const TextStyle(color: Colors.grey, fontSize: 12)),
           ],
+
           if (isPersonal) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(onPressed: _editarLink, icon: const Icon(Icons.link), label: const Text('Trocar vídeo (link próprio)')),
